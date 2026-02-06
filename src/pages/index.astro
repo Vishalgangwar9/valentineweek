@@ -1,0 +1,419 @@
+---
+// src/pages/index.astro
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Valentine Premium 💖</title>
+        
+        <script is:inline src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;600;800&family=Courier+Prime&display=swap" rel="stylesheet">
+
+        <style>
+            /* Base Styles */
+            body { 
+                font-family: 'Outfit', sans-serif; 
+                background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #ffd1ff);
+                background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+                overflow: hidden; 
+                cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23ff3366" stroke="white" stroke-width="1"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'), auto;
+                perspective: 1000px;
+            }
+            @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+            .pro-font { font-family: 'Great Vibes', cursive; }
+            .legal-font { font-family: 'Courier Prime', monospace; }
+
+            /* Glass Card */
+            .glass-card {
+                background: rgba(255, 255, 255, 0.25); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+                backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+                border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.4);
+                transform-style: preserve-3d; transition: transform 0.1s ease-out;
+            }
+            .glass-card > * { transform: translateZ(20px); }
+
+            /* Buttons */
+            .btn-shimmer { background: linear-gradient(45deg, #ff3366, #ff6b6b); position: relative; overflow: hidden; }
+            .btn-shimmer::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shimmer 2.5s infinite; }
+            @keyframes shimmer { 0% { left: -100%; } 100% { left: 100%; } }
+            .btn-dark { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); position: absolute; left: 0; top: 0; }
+
+            /* Animations & Effects */
+            @keyframes heartbeat { 0% { transform: scale(1) translateZ(30px); } 15% { transform: scale(1.05) translateZ(30px); } 30% { transform: scale(1) translateZ(30px); } 45% { transform: scale(1.05) translateZ(30px); } 60% { transform: scale(1) translateZ(30px); } }
+            .animate-heartbeat { animation: heartbeat 2s infinite; }
+            @keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+            .animate-entry { animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+            @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
+            .animate-float { animation: float 3s ease-in-out infinite; }
+            @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+            .shake-screen { animation: shake 0.5s; animation-iteration-count: 1; }
+
+            /* Contract Modal */
+            .contract-paper {
+                background: #fffdf0;
+                background-image: radial-gradient(#d0d0d0 1px, transparent 1px);
+                background-size: 20px 20px;
+                box-shadow: 0 0 20px rgba(0,0,0,0.2);
+                transform: rotate(-2deg);
+            }
+
+            #crackOverlay { pointer-events: none; mix-blend-mode: multiply; }
+
+            /* Background Shapes */
+            .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: 0; pointer-events: none; }
+            .circles li { position: absolute; display: block; list-style: none; width: 20px; height: 20px; background: rgba(255, 255, 255, 0.3); animation: animate 25s linear infinite; bottom: -150px; border-radius: 50%; }
+            .circles li:nth-child(1){ left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+            .circles li:nth-child(2){ left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+            .circles li:nth-child(3){ left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+            @keyframes animate { 0%{ transform: translateY(0) rotate(0deg); opacity: 0; } 20%{ opacity: 0.8; } 100%{ transform: translateY(-1000px) rotate(720deg); opacity: 0; } }
+        </style>
+	</head>
+	<body class="h-screen flex flex-col items-center justify-center relative">
+
+        <audio id="bgMusic" loop> <source src="/song.mp3" type="audio/mpeg"> </audio>
+        <audio id="crackSound"> <source src="https://www.myinstants.com/media/sounds/glass-shatter.mp3" type="audio/mpeg"> </audio>
+        <audio id="eventSound"></audio>
+
+        <img id="crackOverlay" src="https://pngimg.com/d/broken_glass_PNG34.png" class="absolute inset-0 w-full h-full object-cover z-50 hidden opacity-80">
+
+        <div id="bg-emojis" class="absolute inset-0 pointer-events-none z-10 overflow-hidden opacity-50"></div>
+        <ul class="circles"><li></li><li></li><li></li><li></li><li></li></ul>
+
+        <div id="tiltCard" class="glass-card relative z-20 p-8 max-w-sm text-center m-4 cursor-default">
+            <div class="relative inline-block group">
+                <div class="absolute -inset-1 bg-gradient-to-r from-pink-600 to-purple-600 rounded-[2rem] blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+                <img id="dailyImage" src="https://media.tenor.com/2fJ9_5_3mPQAAAAM/kneel-propose.gif" class="relative w-48 h-48 mx-auto mb-4 rounded-[1.8rem] object-cover border-4 border-white/50 shadow-2xl" alt="Reaction" />
+            </div>
+			<h1 id="dailyTitle" class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-purple-600 mb-2 leading-tight pro-font drop-shadow-sm pb-1">⚠️ Notice!</h1>
+			<p id="dailyMsg" class="text-gray-800 text-lg mb-8 font-semibold px-1 leading-relaxed">Checking Date...</p>
+
+			<div class="flex flex-row justify-center items-center gap-4 w-full mt-4">
+				<button id="yesBtn" class="btn-shimmer text-white text-xl font-bold py-3 px-8 rounded-full z-10 flex-1 border border-white/30 animate-heartbeat tracking-wide shadow-xl">Haan Ji 🙈</button>
+                <div class="relative w-28 h-12">
+				    <button id="noBtn" class="btn-dark text-white text-sm font-bold py-3 px-4 rounded-full transition-all duration-100 whitespace-nowrap border border-white/20">Nahi 😒</button>
+                </div>
+			</div>
+            <p class="mt-6 text-xs text-gray-500 font-medium uppercase tracking-widest opacity-60">Created with ❤️ for You</p>
+		</div>
+
+        <div id="contractModal" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm hidden animate-entry">
+            <div class="contract-paper p-8 max-w-md w-11/12 rounded-sm shadow-2xl relative text-left border-2 border-gray-300">
+                <div class="absolute top-[-15px] left-[50%] transform -translate-x-1/2 bg-red-600 text-white px-4 py-1 text-xs font-bold uppercase tracking-widest shadow-md rotate-1">Official Agreement</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 font-serif text-center border-b-2 border-gray-800 pb-2">RELATIONSHIP CONTRACT</h2>
+                <div class="text-sm text-gray-700 space-y-3 mb-6 legal-font">
+                    <p>I, <strong>[Your Name Here]</strong>, hereby agree to the following non-negotiable terms:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>I will buy Momos twice a month. 🥟</li>
+                        <li>I will never say "I told you so". 🤐</li>
+                        <li>I will like all your Instagram reels. 📱</li>
+                        <li>No refunds or returns allowed. 🚫</li>
+                    </ul>
+                </div>
+                <div class="flex gap-4">
+                    <button id="signBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 w-full rounded shadow-lg transform transition hover:scale-105">✍️ SIGN & AGREE</button>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-4 text-center">Valid till eternity • Not subject to market risks</p>
+            </div>
+        </div>
+
+        <div id="successOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/30 backdrop-blur-2xl hidden transition-all duration-500">
+            <div id="graphicContainer" class="mb-4 p-4 relative flex justify-center items-center scale-0 transition-transform duration-700">
+                <div class="absolute inset-0 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full blur-3xl opacity-30 animate-pulse"></div>
+                <img id="successImg" src="" class="relative w-72 h-72 object-contain drop-shadow-2xl filter brightness-110 z-10" style="display: none;">
+                <div id="backupEmoji" class="text-[8rem] animate-bounce z-10" style="display: none;">❤️</div>
+            </div>
+            
+            <div id="textContainer" class="text-center px-6 opacity-0 transition-opacity duration-1000 translate-y-10 transition-transform">
+                <h1 id="successTitle" class="text-5xl font-bold text-rose-600 mb-2 drop-shadow-md pro-font">Success!</h1>
+                
+                <div class="bg-white/60 inline-block px-4 py-1 rounded-full border border-rose-200 mb-4 backdrop-blur-sm">
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">AI Destiny Score:</span>
+                    <span id="loveScore" class="text-lg font-black text-rose-600 ml-2 animate-pulse">Calculating...</span>
+                </div>
+
+                <p id="successBody" class="text-xl text-gray-900 font-bold italic mb-6 min-h-[3rem]"></p>
+                <div class="p-3 bg-white/80 rounded-xl inline-block border border-rose-200 shadow-lg animate-pulse">
+                    <p class="text-xs text-rose-600 font-extrabold uppercase tracking-widest">📸 Take Screenshot</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-4 right-4 z-50 transition hover:scale-105">
+            <div class="glass-card p-2 flex items-center gap-2">
+                <span class="text-[10px] text-gray-600 font-bold uppercase ml-1">Day:</span>
+                <select id="daySelector" class="bg-transparent border-none text-xs text-rose-700 font-bold outline-none cursor-pointer focus:ring-0">
+                    <option value="auto">Auto (Real Date)</option>
+                    <option value="7">Rose Day 🌹</option>
+                    <option value="8">Propose Day 💍</option>
+                    <option value="9">Chocolate Day 🍫</option>
+                    <option value="10">Teddy Day 🧸</option>
+                    <option value="11">Promise Day 🤝</option>
+                    <option value="12">Hug Day 🫂</option>
+                    <option value="13">Kiss Day 💋</option>
+                    <option value="14">Valentine's Day ❤️</option>
+                </select>
+            </div>
+        </div>
+
+		<script is:inline>
+            // Elements
+            const el = {
+                title: document.getElementById('dailyTitle'), msg: document.getElementById('dailyMsg'), img: document.getElementById('dailyImage'),
+                yesBtn: document.getElementById('yesBtn'), noBtn: document.getElementById('noBtn'), card: document.getElementById('tiltCard'),
+                overlay: document.getElementById('successOverlay'), graphic: document.getElementById('graphicContainer'),
+                textCont: document.getElementById('textContainer'), sTitle: document.getElementById('successTitle'),
+                sBody: document.getElementById('successBody'), sImg: document.getElementById('successImg'),
+                backup: document.getElementById('backupEmoji'), sel: document.getElementById('daySelector'), 
+                music: document.getElementById('bgMusic'), crackSound: document.getElementById('crackSound'),
+                crackImg: document.getElementById('crackOverlay'), contractModal: document.getElementById('contractModal'),
+                signBtn: document.getElementById('signBtn'), loveScore: document.getElementById('loveScore'),
+                eventSound: document.getElementById('eventSound') // New Audio Element
+            };
+
+            // DATA (Now with Sound Links)
+            const weekData = {
+                "7": { 
+                    title: "Happy Rose Day!", msg: "Phool to nahi laya, kyuki asli phool to tum ho. Rose logi?", 
+                    img: "https://media.tenor.com/PsM_E-qL8z0AAAAM/rose-cat.gif", emoji: "🌹", 
+                    yesLabel: "Rose Lelo 🌹", sTitle: "Rose Accepted! 🌹", sBody: "Tumhare liye Digital Gulaab! ❤️", 
+                    sGif: "https://media1.tenor.com/m/n17-HjYm4lAAAAAC/rose-flower.gif", 
+                    noTexts: ["Kaante lagenge!", "Phool hu main!", "Le lo na!"],
+                    sound: "https://www.myinstants.com/media/sounds/fairy-dust-sparkle.mp3" // Magical Sound
+                },
+                "8": { 
+                    title: "Propose Day Alert!", msg: "Will you be my 'Permanent Headache'? Deal?", 
+                    img: "https://media.tenor.com/2fJ9_5_3mPQAAAAM/kneel-propose.gif", emoji: "💍", 
+                    yesLabel: "Deal Done 💍", sTitle: "She Said YES!", sBody: "Ab tum phas gayi! No refund. 💍", 
+                    sGif: "https://media1.tenor.com/m/J7s9lWqXwZgAAAAC/wedding-ring-diamond-ring.gif", 
+                    noTexts: ["Ring mehengi hai!", "Soch lo!", "Naa mat bolna!"],
+                    sound: "https://www.myinstants.com/media/sounds/george-michael-careless-whisper.mp3" // Funny Romantic Sax
+                },
+                "9": { 
+                    title: "Chocolate Day", msg: "Dairy Milk Silk maangogi to kidney bechni padegi. 5 Star chalegi?", 
+                    img: "https://media.tenor.com/wc2JgJ1i9JkAAAAM/chocolate-eating.gif", emoji: "🍫", 
+                    yesLabel: "Chalega 🍫", sTitle: "So Sweet!", sBody: "Ye lo chocolates (Phone mat chatna). 🍫", 
+                    sGif: "https://media1.tenor.com/m/sw1k2JdZ_XAAAAAC/chocolate-milk.gif", 
+                    noTexts: ["Diet Kal Karna!", "Sugar Free hai!", "Mothi ho jaogi!"],
+                    sound: "https://www.myinstants.com/media/sounds/crunch_1.mp3" // Crunch Sound
+                },
+                "10": { 
+                    title: "Teddy Day", msg: "Main hi tera Teddy hu. Hug me?", 
+                    img: "https://media.tenor.com/1Cg3Fh3jS94AAAAM/hug-teddy.gif", emoji: "🧸", 
+                    yesLabel: "Tu hi Teddy hai 🧸", sTitle: "Teddy Delivered!", sBody: "Raat ko dar lage to isse hug karna. 🧸", 
+                    sGif: "https://media1.tenor.com/m/tC5w6GgRk8sAAAAC/teddy-bear-cute.gif", 
+                    noTexts: ["Main soft hu!", "Cute hu na?", "Bhalu nahi hu!"],
+                    sound: "https://www.myinstants.com/media/sounds/squeak-toy.mp3" // Squeak Sound
+                },
+                "11": { 
+                    title: "Promise Day", msg: "Promise karta hu... Gussa aane par bhi block nahi karunga. Ok?", 
+                    img: "https://media.tenor.com/uJpGvD8yQYAAAAAM/promise-pinky.gif", emoji: "🤞", 
+                    yesLabel: "Pakka Promise 🤝", sTitle: "Promise Lock!", sBody: "Todna mat, varna Momos ki fine lagegi.", 
+                    sGif: "https://media1.tenor.com/m/P1b-fWn4p34AAAAC/pinky-promise.gif", 
+                    noTexts: ["Jhoot nahi bolta!", "Kasam se!", "Todunga nahi!"],
+                    sound: "https://www.myinstants.com/media/sounds/stamp.mp3" // Stamp/Seal Sound
+                },
+                "12": { 
+                    title: "Hug Day", msg: "Bohot thand hai... ek Jhappi milegi?", 
+                    img: "https://media.tenor.com/J7eQDpcU8G4AAAAM/hug-cats.gif", emoji: "🫂", 
+                    yesLabel: "Hug Me 🫂", sTitle: "Warmest Hug!", sBody: "Sukoon mila? Mujhe to mil gaya. ❤️", 
+                    sGif: "https://media1.tenor.com/m/m2932tFmH48AAAAC/cute-hug.gif", 
+                    noTexts: ["Thand lag rahi!", "Door mat jao!", "Ek Jhappi!"],
+                    sound: "https://www.myinstants.com/media/sounds/aww-sound-effect.mp3" // Aww Sound
+                },
+                "13": { 
+                    title: "Kiss Day", msg: "Shabd kam pad rahe hain... Can I steal a kiss?", 
+                    img: "https://media.tenor.com/F02C4pXyqX8AAAAM/kiss-cat.gif", emoji: "💋", 
+                    yesLabel: "Kiss Lelo 💋", sTitle: "Muaaah!", sBody: "Haye main marjawa! 🙈", 
+                    sGif: "https://media1.tenor.com/m/d6kM1jFmPZAAAAAC/kiss-love.gif", 
+                    noTexts: ["Sharmao mat!", "Aakhein band!", "Mummy nahi dekh rahi!"],
+                    sound: "https://www.myinstants.com/media/sounds/kiss-sound.mp3" // Kiss Sound
+                },
+                "14": { 
+                    title: "Happy Valentine's!", msg: "Saara hafta jhel liya, ab zindagi bhar jhelna padega. Ready ho?", 
+                    img: "https://media.tenor.com/gYF-C7gqNlAAAAAM/love-hearts.gif", emoji: "❤️", 
+                    yesLabel: "Jhel Lungi ❤️", sTitle: "My Valentine!", sBody: "Welcome to my crazy life! ❤️", 
+                    sGif: "https://media1.tenor.com/m/z43sD3oWzroAAAAC/heart-love.gif", 
+                    noTexts: ["Bhaag ke kahan jaogi!", "Fas gayi!", "No Escape!"],
+                    sound: "https://www.myinstants.com/media/sounds/tada-fanfare-a.mp3" // Celebration
+                },
+                "default": { 
+                    title: "Ek Zaruri Soochna!", msg: "Global warming badh rahi hai... Aise mein mera single rehna khatra hai. Valentine banogi?", 
+                    img: "https://media.tenor.com/2fJ9_5_3mPQAAAAM/kneel-propose.gif", emoji: "❓", 
+                    yesLabel: "Haan Ji 🙈", sTitle: "Mubarak Ho!", sBody: "Mission Successful! Party kab hai?", 
+                    sGif: "https://media.tenor.com/IVK6pX8k7-AAAAAM/cat-dance.gif", 
+                    noTexts: ["Pakad Lo! 😜", "Opps! 😂", "Too Slow!"],
+                    sound: "https://www.myinstants.com/media/sounds/tada-fanfare-a.mp3"
+                }
+            };
+
+            let currentEmoji = "❤️";
+            let currentNoTexts = weekData["default"].noTexts;
+            let noHoverCount = 0;
+
+            // 3D Tilt
+            el.card.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+                el.card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            });
+            el.card.addEventListener('mouseleave', () => { el.card.style.transform = `rotateY(0deg) rotateX(0deg)`; });
+
+            function typeWriter(text, element, speed = 40) {
+                element.innerHTML = "";
+                let i = 0;
+                function type() { if (i < text.length) { element.innerHTML += text.charAt(i); i++; setTimeout(type, speed); } }
+                type();
+            }
+
+            function setContent(dayKey) {
+                const data = weekData[dayKey] || weekData["default"];
+                el.title.innerText = data.title;
+                el.msg.innerText = data.msg;
+                el.img.src = data.img;
+                el.yesBtn.innerText = data.yesLabel;
+                currentEmoji = data.emoji;
+                currentNoTexts = data.noTexts;
+                startEmojiRain(data.emoji);
+            }
+
+            function checkDate() {
+                const today = new Date();
+                const sel = el.sel.value;
+                if (sel !== 'auto') { setContent(sel); } 
+                else if (today.getMonth() === 1 && today.getDate() >= 7 && today.getDate() <= 14) { setContent(String(today.getDate())); } 
+                else { setContent('default'); }
+            }
+            checkDate();
+            
+            document.body.addEventListener('click', () => el.music.play().catch(() => {}), { once: true });
+            el.sel.addEventListener('change', () => {
+                el.card.style.display = 'block';
+                el.overlay.classList.add('hidden');
+                el.overlay.style.display = 'none';
+                el.contractModal.classList.add('hidden');
+                el.crackImg.classList.add('hidden');
+                noHoverCount = 0;
+                checkDate();
+            });
+
+            // NO BUTTON LOGIC
+            function moveButton() {
+                noHoverCount++;
+                if(noHoverCount === 5) {
+                    el.crackImg.classList.remove('hidden');
+                    el.crackSound.play().catch(()=>{});
+                    document.body.classList.add('shake-screen');
+                    setTimeout(() => document.body.classList.remove('shake-screen'), 500);
+                    noHoverCount = 0;
+                    return; 
+                }
+                if (el.noBtn.parentNode !== document.body) { document.body.appendChild(el.noBtn); }
+                const btnWidth = el.noBtn.offsetWidth || 100;
+                const btnHeight = el.noBtn.offsetHeight || 40;
+                const padding = 20;
+                const maxWidth = window.innerWidth - btnWidth - padding;
+                const maxHeight = window.innerHeight - btnHeight - padding;
+                const randomX = Math.random() * (maxWidth - padding) + padding;
+                const randomY = Math.random() * (maxHeight - padding) + padding;
+
+                el.noBtn.style.position = 'fixed';
+                el.noBtn.style.left = randomX + 'px';
+                el.noBtn.style.top = randomY + 'px';
+                el.noBtn.style.zIndex = "9999"; 
+                
+                const randomText = currentNoTexts[Math.floor(Math.random() * currentNoTexts.length)];
+                el.noBtn.innerText = randomText;
+                el.noBtn.style.background = "#ff3366"; 
+            }
+            el.noBtn.addEventListener('mouseover', moveButton);
+            el.noBtn.addEventListener('touchstart', moveButton);
+
+            el.yesBtn.addEventListener('click', () => {
+                el.music.play().catch(() => {});
+                el.contractModal.classList.remove('hidden');
+                el.contractModal.style.display = "flex";
+            });
+
+            el.signBtn.addEventListener('click', () => {
+                el.contractModal.style.display = "none";
+                showSuccess();
+            });
+
+            function showSuccess() {
+                const sel = el.sel.value;
+                let dayKey = 'default';
+                if (sel !== 'auto') dayKey = sel;
+                else {
+                    const t = new Date();
+                    if (t.getMonth() === 1 && t.getDate() >= 7 && t.getDate() <= 14) dayKey = String(t.getDate());
+                }
+                const data = weekData[dayKey] || weekData["default"];
+
+                // PLAY SPECIFIC DAY SOUND
+                if(data.sound) {
+                    el.eventSound.src = data.sound;
+                    el.eventSound.play().catch(()=>{});
+                }
+
+                el.card.style.display = 'none';
+                el.overlay.classList.remove('hidden');
+                el.overlay.style.display = 'flex';
+                
+                el.sTitle.innerText = data.sTitle;
+                el.sImg.style.display = 'none';
+                el.backup.style.display = 'none';
+                
+                const score = Math.floor(Math.random() * 11) + 90;
+                el.loveScore.innerText = score + "% Match ❤️";
+
+                el.sImg.onload = () => { 
+                    el.sImg.style.display = 'block'; 
+                    el.sImg.classList.add('animate-float');
+                    setTimeout(() => el.graphic.classList.remove('scale-0'), 10);
+                    setTimeout(() => el.graphic.classList.add('scale-100'), 10);
+                };
+                el.sImg.onerror = () => { el.sImg.style.display = 'none'; el.backup.innerText = currentEmoji; el.backup.style.display = 'block'; };
+                el.sImg.src = data.sGif;
+
+                setTimeout(() => {
+                    el.textCont.classList.remove('translate-y-10');
+                    el.textCont.classList.add('translate-y-0');
+                    el.textCont.style.opacity = '1';
+                    typeWriter(data.sBody, el.sBody, 50);
+                }, 500);
+
+                const duration = 3000;
+                const end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, shapes: ['text'], scalar: 5, shapeOptions: { text: { value: [currentEmoji] } } });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, shapes: ['text'], scalar: 5, shapeOptions: { text: { value: [currentEmoji] } } });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+            }
+
+            function startEmojiRain(emojiChar) {
+                const container = document.getElementById('bg-emojis');
+                container.innerHTML = '';
+                for(let i=0; i<30; i++) {
+                    const el = document.createElement('div');
+                    el.innerText = emojiChar;
+                    el.style.position = 'absolute';
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.top = -10 + 'px';
+                    el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    el.style.opacity = Math.random() * 0.5 + 0.2; 
+                    el.style.animation = "fall " + (Math.random() * 5 + 4) + "s linear infinite";
+                    el.style.animationDelay = Math.random() * 5 + 's';
+                    container.appendChild(el);
+                }
+            }
+            const style = document.createElement('style');
+            style.innerHTML = `@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }`;
+            document.head.appendChild(style);
+        </script>
+	</body>
+</html>
